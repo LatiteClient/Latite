@@ -10,6 +10,8 @@
 #include "mc/common/world/level/BlockSource.h"
 
 #include "client/Latite.h"
+#include "client/feature/module/ModuleManager.h"
+#include "client/feature/module/modules/hud/Minimap.h"
 #include <client/input/Keyboard.h>
 #include "client/script/PluginManager.h"
 #include "util/Logger.h"
@@ -43,6 +45,42 @@ void GameScriptingObject::initialize(JsContextRef ctx, JsValueRef parentObj) {
     Chakra::DefineFunc(object, captureCursor, L"captureCursor");
     Chakra::DefineFunc(object, releaseCursor, L"releaseCursor");
     Chakra::DefineFunc(object, isKeyDown, L"isKeyDown");
+    Chakra::DefineFunc(object, setMinimapMarker, L"setMinimapMarker");
+    Chakra::DefineFunc(object, removeMinimapMarker, L"removeMinimapMarker");
+}
+
+JsValueRef GameScriptingObject::setMinimapMarker(JsValueRef, bool, JsValueRef* arguments, unsigned short count, void*) {
+    JsValueType idType {};
+    JsValueType labelType {};
+    double x = 0;
+    double z = 0;
+    if (count < 4 || JS::JsGetValueType(arguments[1], &idType) != JsNoError || idType != JsString ||
+        JS::JsNumberToDouble(arguments[2], &x) != JsNoError || JS::JsNumberToDouble(arguments[3], &z) != JsNoError ||
+        (count >= 5 && (JS::JsGetValueType(arguments[4], &labelType) != JsNoError || labelType != JsString))) {
+        Chakra::ThrowError(L"Expected game.setMinimapMarker(id, x, z, optionalLabel)");
+        return Chakra::GetUndefined();
+    }
+
+    if (!std::isfinite(x) || !std::isfinite(z) || std::abs(x) > 30'000'000.0 || std::abs(z) > 30'000'000.0) {
+        return Chakra::GetFalse();
+    }
+    auto minimap = std::static_pointer_cast<Minimap>(Latite::getModuleManager().find("Minimap"));
+    bool added =
+        minimap && minimap->setMarker(Chakra::GetString(arguments[1]), { static_cast<float>(x), static_cast<float>(z) },
+                                      count >= 5 ? Chakra::GetString(arguments[4]) : std::wstring {});
+    return added ? Chakra::GetTrue() : Chakra::GetFalse();
+}
+
+JsValueRef GameScriptingObject::removeMinimapMarker(JsValueRef, bool, JsValueRef* arguments, unsigned short count,
+                                                    void*) {
+    JsValueType idType {};
+    if (count < 2 || JS::JsGetValueType(arguments[1], &idType) != JsNoError || idType != JsString) {
+        Chakra::ThrowError(L"Expected game.removeMinimapMarker(id)");
+        return Chakra::GetUndefined();
+    }
+    auto minimap = std::static_pointer_cast<Minimap>(Latite::getModuleManager().find("Minimap"));
+    bool removed = minimap && minimap->removeMarker(Chakra::GetString(arguments[1]));
+    return removed ? Chakra::GetTrue() : Chakra::GetFalse();
 }
 
 void GameScriptingObject::createWorldObject() {

@@ -46,6 +46,9 @@ class GameScriptingObject : public ScriptingObject {
                                              unsigned short argCount, void* callbackState);
     static JsValueRef CALLBACK isKeyDown(JsValueRef callee, bool isConstructor, JsValueRef* arguments,
                                          unsigned short argCount, void* callbackState);
+    static JsValueRef CALLBACK setMinimapMarker(JsValueRef, bool, JsValueRef* arguments, unsigned short count, void*);
+    static JsValueRef CALLBACK removeMinimapMarker(JsValueRef, bool, JsValueRef* arguments, unsigned short count,
+                                                   void*);
 
 public:
     inline static int objectID = -1;
