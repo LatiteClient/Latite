@@ -43,11 +43,11 @@ namespace {
                matchesEntry(source, maxHeightSlot, std::to_array<uint8_t>({ 0x0F, 0xB7, 0x41, 0x38, 0xC3 })) &&
                matchesEntry(source, chunkAtSlot, std::to_array<uint8_t>({ 0x48, 0x83, 0xEC, 0x38 })) &&
                matchesEntry(source, surfaceHeightSlot,
-                            std::to_array<uint8_t>({ 0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x40,
-                                                     0x44, 0x89, 0xCD, 0x44, 0x89, 0xC3, 0x49, 0x89, 0xD6 })) &&
+                            std::to_array<uint8_t>({ 0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x40, 0x44,
+                                                     0x89, 0xCD, 0x44, 0x89, 0xC3, 0x49, 0x89, 0xD6 })) &&
                matchesEntry(source, liquidSlot,
-                            std::to_array<uint8_t>({ 0x56, 0x57, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x89, 0xD6,
-                                                     0x48, 0x89, 0xCF, 0x48, 0x8B, 0x01, 0x48, 0x8B, 0x40, 0x20 }));
+                            std::to_array<uint8_t>({ 0x56, 0x57, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x89, 0xD6, 0x48, 0x89,
+                                                     0xCF, 0x48, 0x8B, 0x01, 0x48, 0x8B, 0x40, 0x20 }));
     }
 
     struct NativeMapColors {
@@ -59,16 +59,16 @@ namespace {
     };
 
     NativeMapColors nativeMapColors() {
-        
         auto base = reinterpret_cast<uint8_t const*>(GetModuleHandleW(nullptr));
         if (!base || Latite::get().gameVersion != "1.26.65") return {};
         auto blockColorCall = base + 0x1AE1EC2;
         auto componentCall = base + 0x1AE1E75;
         auto tintCall = base + 0x1AE1E87;
-        constexpr auto callBytes = std::to_array<uint8_t>({ 0x48, 0x8B, 0x4E, 0x68, 0x48, 0x8B, 0x01,
-                                                            0x48, 0x8B, 0x80, 0x08, 0x04, 0x00, 0x00 });
-        if (std::memcmp(blockColorCall, callBytes.data(), callBytes.size()) != 0 ||
-            *componentCall != 0xE8 || *tintCall != 0xE8) return {};
+        constexpr auto callBytes = std::to_array<uint8_t>(
+            { 0x48, 0x8B, 0x4E, 0x68, 0x48, 0x8B, 0x01, 0x48, 0x8B, 0x80, 0x08, 0x04, 0x00, 0x00 });
+        if (std::memcmp(blockColorCall, callBytes.data(), callBytes.size()) != 0 || *componentCall != 0xE8 ||
+            *tintCall != 0xE8)
+            return {};
         auto target = [](uint8_t const* call) {
             int32_t displacement = 0;
             std::memcpy(&displacement, call + 1, sizeof(displacement));
@@ -85,8 +85,8 @@ namespace {
             std::memcpy(&result, component, sizeof(result));
             if (auto tint = api.getTint(component[16])) {
                 alignas(16) d2d::Color multiplier { 1.f, 1.f, 1.f, 1.f };
-                memory::callVirtual<void*, d2d::Color*, SDK::BlockSource&, BlockPos const&>(
-                    const_cast<void*>(tint), 1, &multiplier, region, pos);
+                memory::callVirtual<void*, d2d::Color*, SDK::BlockSource&, BlockPos const&>(const_cast<void*>(tint), 1,
+                                                                                            &multiplier, region, pos);
                 result = { result.r * multiplier.r, result.g * multiplier.g, result.b * multiplier.b,
                            result.a * multiplier.a };
             }
@@ -156,8 +156,8 @@ void Minimap::drawTerrain(DrawUtil& dc, d2d::Rect const& bounds, Raster& raster)
             raster.bitmap.Reset();
         }
         if (!raster.bitmap) {
-            auto format = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE,
-                                                 D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+            auto format = D2D1::BitmapProperties1(
+                D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
             d2d.ctx->CreateBitmap(D2D1::SizeU(side, side), raster.pixels.data(), pitch, &format,
                                   raster.bitmap.GetAddressOf());
         }
@@ -182,7 +182,8 @@ void Minimap::drawTerrain(DrawUtil& dc, d2d::Rect const& bounds, Raster& raster)
         for (int column = 0; column < size;) {
             auto pixel = raster.pixels[row * size + column];
             int end = column + 1;
-            while (end < size && raster.pixels[row * size + end] == pixel) ++end;
+            while (end < size && raster.pixels[row * size + end] == pixel)
+                ++end;
             auto quad = mc.getRect({ bounds.left + column * cellSize, bounds.top + row * cellSize,
                                      bounds.left + end * cellSize, bounds.top + (row + 1) * cellSize });
             tess->color(d2d::Color::RGB((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255));
@@ -197,7 +198,7 @@ void Minimap::drawTerrain(DrawUtil& dc, d2d::Rect const& bounds, Raster& raster)
 }
 
 std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, int x, int y, int z, int hint,
-                                                     int& remainingReads, std::optional<int> nativeStartY) {
+                                                      int& remainingReads, std::optional<int> nativeStartY) {
     static auto const mapColors = nativeMapColors();
     auto material = [&](SDK::Block const* block, int height, bool liquidOnly) -> std::optional<Surface> {
         auto type = block ? block->getBlockType() : nullptr;
@@ -205,8 +206,8 @@ std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, 
 
         auto id = type->namespacedId.getString();
         if (liquidOnly && !isWater(id) && id != "minecraft:lava" && id != "minecraft:flowing_lava") return std::nullopt;
-        if (id.empty() || isAir(id) ||
-            id == "minecraft:short_grass" || id == "minecraft:tallgrass" || id == "minecraft:double_plant") {
+        if (id.empty() || isAir(id) || id == "minecraft:short_grass" || id == "minecraft:tallgrass" ||
+            id == "minecraft:double_plant") {
             return std::nullopt;
         }
         auto materialId = static_cast<uint32_t>(type->namespacedId.hash);
@@ -217,8 +218,7 @@ std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, 
         bool ice = id == "minecraft:ice" || id == "minecraft:frosted_ice";
         uint8_t opacity = waterSurface ? 156 : glass ? 245 : ice ? 190 : leaves ? 254 : 255;
         auto makeSurface = [&](d2d::Color color) {
-            return Surface { color, height, materialId, opacity,
-                             packColor(waterSurface ? water : background) };
+            return Surface { color, height, materialId, opacity, packColor(waterSurface ? water : background) };
         };
         if (nativeStartY && mapColors.verified) {
             auto color = readNativeColor(mapColors, region, BlockPos { x, height, z }, *block, *type);
@@ -226,10 +226,12 @@ std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, 
                 (!std::isfinite(color.g) || color.a <= 0.f || color.g <= color.r || color.g <= color.b)) {
                 color = grass;
             }
-            if (std::isfinite(color.r) && std::isfinite(color.g) && std::isfinite(color.b) &&
-                std::isfinite(color.a) && color.a > 0.f) return makeSurface(color);
-            if (opacity == 255 && !id.ends_with("_carpet") && !id.ends_with("_slab") &&
-                !id.ends_with("_stairs") && id != "minecraft:snow_layer") return std::nullopt;
+            if (std::isfinite(color.r) && std::isfinite(color.g) && std::isfinite(color.b) && std::isfinite(color.a) &&
+                color.a > 0.f)
+                return makeSurface(color);
+            if (opacity == 255 && !id.ends_with("_carpet") && !id.ends_with("_slab") && !id.ends_with("_stairs") &&
+                id != "minecraft:snow_layer")
+                return std::nullopt;
         }
         return makeSurface(glass ? d2d::Color::RGB(202, 222, 226) : terrainColor(id));
     };
@@ -258,12 +260,11 @@ std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, 
         if (!memory::callVirtual<void*, BlockPos const&>(&region, chunkAtSlot, column)) return std::nullopt;
         int bottom = memory::callVirtual<short>(&region, minHeightSlot);
         --remainingReads;
-        int above = memory::callVirtual<short, BlockPos const&, bool, bool, bool>(
-            &region, surfaceHeightSlot, column, true, true, false);
-        
+        int above = memory::callVirtual<short, BlockPos const&, bool, bool, bool>(&region, surfaceHeightSlot, column,
+                                                                                  true, true, false);
+
         int start = std::min(above, *nativeStartY);
-        for (int candidate = start; candidate >= std::max(bottom, start - 8) && remainingReads >= 2;
-             --candidate) {
+        for (int candidate = start; candidate >= std::max(bottom, start - 8) && remainingReads >= 2; --candidate) {
             BlockPos blockPos { x, candidate, z };
             auto surface = read(candidate);
             if (!surface) {
@@ -279,7 +280,6 @@ std::optional<Minimap::Surface> Minimap::sampleColumn(SDK::BlockSource& region, 
         return std::nullopt;
     }
 
-    
     int top = std::clamp(hint + 5, y - 48, y + 24);
     for (int height = top; height >= y - 48 && remainingReads > 0; --height) {
         auto surface = read(height);
@@ -384,15 +384,17 @@ bool Minimap::setMarker(std::wstring id, Vec2 point, std::wstring label) {
     auto client = SDK::ClientInstance::get();
     auto currentPlayer = client ? client->getLocalPlayer() : nullptr;
     auto currentRegion = currentPlayer ? client->getRegion() : nullptr;
-    if (!currentRegion || id.empty() || id.size() > 64 || label.size() > 80 ||
-        !std::isfinite(point.x) || !std::isfinite(point.y) ||
-        std::abs(point.x) > 30'000'000.f || std::abs(point.y) > 30'000'000.f) return false;
+    if (!currentRegion || id.empty() || id.size() > 64 || label.size() > 80 || !std::isfinite(point.x) ||
+        !std::isfinite(point.y) || std::abs(point.x) > 30'000'000.f || std::abs(point.y) > 30'000'000.f)
+        return false;
 
     std::scoped_lock lock(mapMutex);
     std::erase_if(markers, [&](auto const& entry) {
         return entry.region != currentRegion || entry.player != currentPlayer;
     });
-    auto existing = std::find_if(markers.begin(), markers.end(), [&](auto const& entry) { return entry.id == id; });
+    auto existing = std::find_if(markers.begin(), markers.end(), [&](auto const& entry) {
+        return entry.id == id;
+    });
     Marker marker { std::move(id), point, std::move(label), currentRegion, currentPlayer };
     if (existing != markers.end()) {
         *existing = std::move(marker);
@@ -405,7 +407,9 @@ bool Minimap::setMarker(std::wstring id, Vec2 point, std::wstring label) {
 
 bool Minimap::removeMarker(std::wstring const& id) {
     std::scoped_lock lock(mapMutex);
-    return std::erase_if(markers, [&](auto const& entry) { return entry.id == id; }) != 0;
+    return std::erase_if(markers, [&](auto const& entry) {
+               return entry.id == id;
+           }) != 0;
 }
 
 void Minimap::updatePlayerPins(SDK::Level& world, SDK::LocalPlayer& local) {
@@ -499,11 +503,10 @@ void Minimap::onTick(Event& event) {
             if (reads < (nativeStartY ? 4 : 1)) break;
             auto surface = sampleColumn(*currentRegion, x, sampleY, z, hint, reads, nativeStartY);
             if (reads <= 0) break;
-            
+
             if (surface && (!old || old->height != surface->height || old->material != surface->material ||
                             old->color.r != surface->color.r || old->color.g != surface->color.g ||
-                            old->color.b != surface->color.b ||
-                            old->backing != surface->backing)) {
+                            old->color.b != surface->color.b || old->backing != surface->backing)) {
                 storeSurface(x, z, *surface);
             }
             cursor = (cursor + 1) % (width * width);
@@ -525,7 +528,8 @@ void Minimap::render(DrawUtil& dc, bool, bool inEditor) {
     renderMap(dc, bounds, bounds, visibleBlocks, {}, hudRaster);
 }
 
-void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& viewport, int visibleBlocks, Vec2 offset) {
+void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& viewport, int visibleBlocks,
+                        Vec2 offset) {
     renderMap(dc, bounds, viewport, visibleBlocks, offset, worldRaster);
 }
 
@@ -550,8 +554,8 @@ void Minimap::loadPendingTextures() {
         pendingTextures.pop_front();
         auto tile = blockTextures.load(name);
         if (!tile) continue;
-        bool tinted = name == "minecraft:grass" || name == "minecraft:grass_block" || isWater(name) ||
-                      name.ends_with("leaves");
+        bool tinted =
+            name == "minecraft:grass" || name == "minecraft:grass_block" || isWater(name) || name.ends_with("leaves");
         auto& texture = terrainTextures[material];
         std::array<float, 3> totals {};
         float weight = 0.f;
@@ -563,7 +567,8 @@ void Minimap::loadPendingTextures() {
             weight += alpha;
         }
         if (weight == 0.f) continue;
-        for (size_t channel = 0; channel < totals.size(); ++channel) texture.mean[channel] = totals[channel] / weight;
+        for (size_t channel = 0; channel < totals.size(); ++channel)
+            texture.mean[channel] = totals[channel] / weight;
         texture.tile = std::move(tile);
         texture.tinted = tinted;
         texture.coverage = weight / texture.tile->size();
@@ -592,11 +597,13 @@ void Minimap::paintTile(Raster& raster, int column, int row, Surface const& surf
     };
     int pitch = raster.size * density;
     if (!tile || density == 1) {
-        float coverage = surface.opacity == 255 ? 1.f :
-                         tile ? texture->second.coverage : surface.opacity == 245 ? 0.18f : 1.f;
+        float coverage = surface.opacity == 255   ? 1.f
+                         : tile                   ? texture->second.coverage
+                         : surface.opacity == 245 ? 0.18f
+                                                  : 1.f;
         auto const& center = tile && !useMapTint ? mean : color;
-        auto base = 0xff000000u | (compose(0, center[0], coverage) << 16) |
-                    (compose(1, center[1], coverage) << 8) | compose(2, center[2], coverage);
+        auto base = 0xff000000u | (compose(0, center[0], coverage) << 16) | (compose(1, center[1], coverage) << 8) |
+                    compose(2, center[2], coverage);
         for (int y = 0; y < density; ++y) {
             std::fill_n(raster.pixels.data() + (row * density + y) * pitch + column * density, density, base);
         }
@@ -605,8 +612,7 @@ void Minimap::paintTile(Raster& raster, int column, int row, Surface const& surf
 
     uint64_t style = (static_cast<uint64_t>(useMapTint ? packColor(surface.color) & 0xffffff : 0) << 34) |
                      (static_cast<uint64_t>(surface.backing & 0xffffff) << 10) |
-                     (static_cast<uint64_t>(elevationShade) << 4) |
-                     static_cast<uint64_t>(density);
+                     (static_cast<uint64_t>(elevationShade) << 4) | static_cast<uint64_t>(density);
     auto& variants = texture->second.shadedTiles;
     if (variants.size() >= 64 && !variants.contains(style)) variants.clear();
     auto [variant, needsBake] = variants.try_emplace(style);
@@ -664,19 +670,22 @@ void Minimap::drawPlayerArrow(DrawUtil& dc, Vec2 point, float size, float yaw, b
     if (!dc.isMinecraft()) {
         auto& d2d = static_cast<D2DUtil&>(dc);
         if (!playerArrowBitmap) {
-            auto properties = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE,
-                D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED), 96.f, 96.f);
-            if (FAILED(d2d.ctx->CreateBitmap(D2D1::SizeU(pitch, edge), playerArrows->data(),
-                                             pitch * sizeof(uint32_t), &properties,
-                                             playerArrowBitmap.GetAddressOf()))) return;
+            auto properties = D2D1::BitmapProperties1(
+                D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED),
+                96.f, 96.f);
+            if (FAILED(d2d.ctx->CreateBitmap(D2D1::SizeU(pitch, edge), playerArrows->data(), pitch * sizeof(uint32_t),
+                                             &properties, playerArrowBitmap.GetAddressOf())))
+                return;
         }
         auto dest = d2d.getRect(bounds);
         auto source = D2D1::RectF(static_cast<float>(start), 0.f, static_cast<float>(start + edge), edge);
         D2D1::Matrix3x2F previous;
         d2d.ctx->GetTransform(&previous);
-        d2d.ctx->SetTransform(D2D1::Matrix3x2F::Rotation(degrees,
-            { (dest.left + dest.right) / 2.f, (dest.top + dest.bottom) / 2.f }) * previous);
-        d2d.ctx->DrawBitmap(playerArrowBitmap.Get(), dest, 1.f, D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR, source);
+        d2d.ctx->SetTransform(
+            D2D1::Matrix3x2F::Rotation(degrees, { (dest.left + dest.right) / 2.f, (dest.top + dest.bottom) / 2.f }) *
+            previous);
+        d2d.ctx->DrawBitmap(playerArrowBitmap.Get(), dest, 1.f, D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR,
+                            source);
         d2d.ctx->SetTransform(previous);
         return;
     }
@@ -699,7 +708,8 @@ void Minimap::drawPlayerArrow(DrawUtil& dc, Vec2 point, float size, float yaw, b
         for (int column = 0; column < edge;) {
             auto pixel = (*playerArrows)[row * pitch + start + column];
             int end = column + 1;
-            while (end < edge && (*playerArrows)[row * pitch + start + end] == pixel) ++end;
+            while (end < edge && (*playerArrows)[row * pitch + start + end] == pixel)
+                ++end;
             if (pixel >> 24) {
                 tess->color(d2d::Color::RGB((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255));
                 vertex(column, row + 1);
@@ -723,7 +733,8 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
     int density = 1;
     if (smoothPan) {
         float target = cellSize * (&raster == &hudRaster ? getScale() : 1.f);
-        while (density < MinimapTextures::tileSize && target > density && size * density * 2 <= 1024) density *= 2;
+        while (density < MinimapTextures::tileSize && target > density && size * density * 2 <= 1024)
+            density *= 2;
     }
     Vec2 marker {};
     bool expanded = &raster == &worldRaster;
@@ -743,10 +754,10 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
             validWorld = true;
             double viewX = static_cast<double>(position.x) + offset.x - size / 2.0;
             double viewZ = static_cast<double>(position.y) + offset.y - size / 2.0;
-            int originX = smoothPan ? static_cast<int>(std::floor(viewX)) :
-                static_cast<int>(std::floor(position.x + offset.x)) - size / 2;
-            int originZ = smoothPan ? static_cast<int>(std::floor(viewZ)) :
-                static_cast<int>(std::floor(position.y + offset.y)) - size / 2;
+            int originX = smoothPan ? static_cast<int>(std::floor(viewX))
+                                    : static_cast<int>(std::floor(position.x + offset.x)) - size / 2;
+            int originZ = smoothPan ? static_cast<int>(std::floor(viewZ))
+                                    : static_cast<int>(std::floor(position.y + offset.y)) - size / 2;
             if (smoothPan) {
                 terrainBounds.left -= static_cast<float>(viewX - originX) * cellSize;
                 terrainBounds.top -= static_cast<float>(viewZ - originZ) * cellSize;
@@ -762,7 +773,8 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
             }
 
             auto now = std::chrono::steady_clock::now();
-            bool moved = raster.x != originX || raster.z != originZ || raster.size != rasterSize || raster.density != density;
+            bool moved =
+                raster.x != originX || raster.z != originZ || raster.size != rasterSize || raster.density != density;
             bool due = now - raster.refreshed >= std::chrono::milliseconds(100);
             bool texturesChanged = raster.textureRevision != textureRevision;
             if (moved || ((raster.revision != terrainRevision || texturesChanged) && (!expanded || due))) {
@@ -791,15 +803,15 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
                         int west = heightAbove(x - 1, z);
                         int slope = std::clamp(north, -2, 2) + std::clamp(west, -2, 2);
                         float occlusion = static_cast<float>(std::max(north, west));
-                        
+
                         for (int distance = 1; distance <= 3; ++distance) {
                             float obstruction = heightAbove(x - distance, z - distance) - 0.85f * (distance - 1);
                             occlusion = std::max(occlusion, obstruction);
                         }
                         float elevation = surface->height - 64.f;
                         float elevationTone = 0.78f + 0.18f * elevation / (80.f + std::abs(elevation));
-                        float shade = std::clamp(elevationTone - 0.027f * slope -
-                                                 0.045f * std::clamp(occlusion, 0.f, 4.f), 0.45f, 0.98f);
+                        float shade = std::clamp(
+                            elevationTone - 0.027f * slope - 0.045f * std::clamp(occlusion, 0.f, 4.f), 0.45f, 0.98f);
                         paintTile(raster, column, row, *surface, static_cast<uint8_t>(std::lround(shade * 63.f)));
                         raster.hasTerrain = true;
                     }
@@ -823,8 +835,8 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
     }
     if (!expanded) dc.drawRectangle(bounds, background, 2.f);
     float inset = std::max(5.f, arrowSize * 0.75f);
-    d2d::Rect markerBounds { viewport.left + inset, viewport.top + inset,
-                             viewport.right - inset, viewport.bottom - inset };
+    d2d::Rect markerBounds { viewport.left + inset, viewport.top + inset, viewport.right - inset,
+                             viewport.bottom - inset };
     auto toScreen = [&](Vec2 point) {
         return Vec2 { terrainBounds.left + (point.x - raster.x) * cellSize,
                       terrainBounds.top + (point.y - raster.z) * cellSize };
@@ -853,7 +865,8 @@ void Minimap::renderMap(DrawUtil& dc, d2d::Rect const& bounds, d2d::Rect const& 
     constexpr float edge = labelHalf + 1.f;
     auto center = viewport.center();
     auto drawCardinal = [&](Vec2 position, std::wstring const& label) {
-        d2d::Rect box { position.x - labelHalf, position.y - labelHalf, position.x + labelHalf, position.y + labelHalf };
+        d2d::Rect box { position.x - labelHalf, position.y - labelHalf, position.x + labelHalf,
+                        position.y + labelHalf };
         dc.drawText(box, label, d2d::Colors::WHITE.asAlpha(0.58f), Renderer::FontSelection::PrimaryRegular, 8.f,
                     DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     };

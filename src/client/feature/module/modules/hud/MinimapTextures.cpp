@@ -18,7 +18,8 @@ namespace {
 
     uint32_t readLittleEndian(uint8_t const* data, int bytes) {
         uint32_t result = 0;
-        for (int i = 0; i < bytes; ++i) result |= static_cast<uint32_t>(data[i]) << (8 * i);
+        for (int i = 0; i < bytes; ++i)
+            result |= static_cast<uint32_t>(data[i]) << (8 * i);
         return result;
     }
 
@@ -63,7 +64,8 @@ void MinimapTextures::loadCatalog() {
          !error && it != std::filesystem::directory_iterator(); it.increment(error)) {
         auto name = it->path().filename().string();
         std::array<int, 3> version {};
-        if (name == "vanilla") versions.emplace_back(version, it->path());
+        if (name == "vanilla")
+            versions.emplace_back(version, it->path());
         else if (sscanf_s(name.c_str(), "vanilla_%d.%d.%d", &version[0], &version[1], &version[2]) >= 2) {
             versions.emplace_back(version, it->path());
         }
@@ -105,7 +107,7 @@ void MinimapTextures::mergeCatalog(std::filesystem::path const& pack) {
 }
 
 std::span<uint8_t const> MinimapTextures::readPacked(std::filesystem::path const& pack,
-                                                    std::filesystem::path const& asset) {
+                                                     std::filesystem::path const& asset) {
     auto archivePath = pack / "__brarchive" / asset.parent_path();
     archivePath += ".brarchive";
     auto [entry, inserted] = archives.try_emplace(archivePath);
@@ -131,7 +133,7 @@ std::span<uint8_t const> MinimapTextures::readPacked(std::filesystem::path const
             size_t size = readLittleEndian(record + 252, 4);
             if (offset > archive.bytes.size() - payload || size > archive.bytes.size() - payload - offset) continue;
             archive.entries.try_emplace(std::string(reinterpret_cast<char const*>(record + 1), record[0]),
-                                         payload + offset, size);
+                                        payload + offset, size);
         }
     }
     auto file = archive.entries.find(asset.filename().string());
@@ -150,28 +152,30 @@ std::optional<MinimapTextures::PlayerArrows> MinimapTextures::loadPlayerArrows()
         auto file = *pack / asset;
         std::error_code error;
         if (!std::filesystem::is_regular_file(file, error) ||
-            FAILED(factory->CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ,
-                                                       WICDecodeMetadataCacheOnLoad, &decoder))) {
+            FAILED(factory->CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad,
+                                                      &decoder))) {
             auto bytes = readPacked(*pack, asset);
             ComPtr<IWICStream> stream;
             if (bytes.empty() || FAILED(factory->CreateStream(&stream)) ||
-                FAILED(stream->InitializeFromMemory(const_cast<BYTE*>(bytes.data()), static_cast<DWORD>(bytes.size()))) ||
-                FAILED(factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad,
-                                                         &decoder))) continue;
+                FAILED(
+                    stream->InitializeFromMemory(const_cast<BYTE*>(bytes.data()), static_cast<DWORD>(bytes.size()))) ||
+                FAILED(factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad, &decoder)))
+                continue;
         }
         ComPtr<IWICBitmapFrameDecode> frame;
         ComPtr<IWICFormatConverter> converter;
         UINT width = 0, height = 0;
-        if (FAILED(decoder->GetFrame(0, &frame)) || FAILED(frame->GetSize(&width, &height)) ||
-            width != 4 * arrowSize || height != 4 * arrowSize ||
-            FAILED(factory->CreateFormatConverter(&converter)) ||
-            FAILED(converter->Initialize(frame.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone,
-                                         nullptr, 0.0, WICBitmapPaletteTypeCustom))) continue;
+        if (FAILED(decoder->GetFrame(0, &frame)) || FAILED(frame->GetSize(&width, &height)) || width != 4 * arrowSize ||
+            height != 4 * arrowSize || FAILED(factory->CreateFormatConverter(&converter)) ||
+            FAILED(converter->Initialize(frame.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr,
+                                         0.0, WICBitmapPaletteTypeCustom)))
+            continue;
         // The first two cells are the vanilla white and green player cursors.
         WICRect source { 0, 0, arrowSheetWidth, arrowSize };
         PlayerArrows pixels {};
         if (SUCCEEDED(converter->CopyPixels(&source, arrowSheetWidth * sizeof(uint32_t), sizeof(pixels),
-                                            reinterpret_cast<BYTE*>(pixels.data())))) return pixels;
+                                            reinterpret_cast<BYTE*>(pixels.data()))))
+            return pixels;
     }
     return std::nullopt;
 }
@@ -189,18 +193,26 @@ std::optional<MinimapTextures::Tile> MinimapTextures::load(std::string const& bl
     }
     std::string name(localName);
     std::string face = name;
-    if (name == "grass_block") face = "grass_top";
-    else if (name == "brick_block" || name == "bricks") face = "brick";
+    if (name == "grass_block")
+        face = "grass_top";
+    else if (name == "brick_block" || name == "bricks")
+        face = "brick";
     else if (name == "water" || name == "flowing_water" || name == "bubble_column" || name == "kelp" ||
-             name == "kelp_plant" || name == "seagrass") face = "still_water_grey";
-    else if (auto entry = blockTextures.find(name); entry != blockTextures.end()) face = entry->second;
+             name == "kelp_plant" || name == "seagrass")
+        face = "still_water_grey";
+    else if (auto entry = blockTextures.find(name); entry != blockTextures.end())
+        face = entry->second;
 
     std::string relativePath;
-    if (auto path = texturePaths.find(face); path != texturePaths.end()) relativePath = path->second;
-    else if (face.starts_with("textures/")) relativePath = face;
-    else if (vanilla) relativePath = "textures/blocks/" + face;
+    if (auto path = texturePaths.find(face); path != texturePaths.end())
+        relativePath = path->second;
+    else if (face.starts_with("textures/"))
+        relativePath = face;
+    else if (vanilla)
+        relativePath = "textures/blocks/" + face;
     if (!relativePath.starts_with("textures/") || relativePath.find("..") != std::string::npos ||
-        relativePath.find_first_of("\\:") != std::string::npos) return std::nullopt;
+        relativePath.find_first_of("\\:") != std::string::npos)
+        return std::nullopt;
 
     ComPtr<IWICBitmapDecoder> decoder;
     auto decodePng = [&](std::span<uint8_t const> encoded) {
@@ -208,9 +220,9 @@ std::optional<MinimapTextures::Tile> MinimapTextures::load(std::string const& bl
         ComPtr<IWICStream> stream;
         return SUCCEEDED(factory->CreateStream(&stream)) &&
                SUCCEEDED(stream->InitializeFromMemory(const_cast<BYTE*>(encoded.data()),
-                                                       static_cast<DWORD>(encoded.size()))) &&
-               SUCCEEDED(factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad,
-                                                           &decoder));
+                                                      static_cast<DWORD>(encoded.size()))) &&
+               SUCCEEDED(
+                   factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad, &decoder));
     };
     for (auto pack = packs.rbegin(); pack != packs.rend() && !decoder; ++pack) {
         for (auto extension : { ".png", ".tga" }) {
@@ -219,7 +231,8 @@ std::optional<MinimapTextures::Tile> MinimapTextures::load(std::string const& bl
             auto file = *pack / asset;
             if (std::filesystem::is_regular_file(file, error) &&
                 SUCCEEDED(factory->CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ,
-                                                             WICDecodeMetadataCacheOnLoad, &decoder))) break;
+                                                             WICDecodeMetadataCacheOnLoad, &decoder)))
+                break;
             auto encoded = readPacked(*pack, asset);
             if (encoded.empty()) continue;
             if (asset.extension() == ".tga") {
@@ -245,11 +258,13 @@ std::optional<MinimapTextures::Tile> MinimapTextures::load(std::string const& bl
         FAILED(factory->CreateBitmapScaler(&scaler)) ||
         FAILED(scaler->Initialize(clipper.Get(), tileSize, tileSize, WICBitmapInterpolationModeFant)) ||
         FAILED(factory->CreateFormatConverter(&converter)) ||
-        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone,
-                                     nullptr, 0.0, WICBitmapPaletteTypeCustom))) return std::nullopt;
+        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, nullptr, 0.0,
+                                     WICBitmapPaletteTypeCustom)))
+        return std::nullopt;
 
     Tile tile {};
     if (FAILED(converter->CopyPixels(nullptr, tileSize * sizeof(uint32_t), sizeof(tile),
-                                     reinterpret_cast<BYTE*>(tile.data())))) return std::nullopt;
+                                     reinterpret_cast<BYTE*>(tile.data()))))
+        return std::nullopt;
     return tile;
 }

@@ -83,12 +83,12 @@ void WorldMapScreen::onRender(Event&) {
     drawMapButton(dc, closeButton, L"\u00D7", 20.f, closeButton.contains(cursorPos));
     std::wstring tile;
     if (inspectingTile && mapViewport.contains(cursorPos)) {
-        tile = module->describeMapTile({ (cursorPos.x - mapBounds.left) / side,
-                                         (cursorPos.y - mapBounds.top) / side }, visibleBlocks, offset);
+        tile = module->describeMapTile({ (cursorPos.x - mapBounds.left) / side, (cursorPos.y - mapBounds.top) / side },
+                                       visibleBlocks, offset);
     }
     dc.drawText({ 8.f, mapViewport.bottom + 2.f, screen.width - 8.f, screen.height },
-                tile.empty() ? LocalizeString::get("client.hudmodule.minimap.mapControls").value() : tile, d2d::Colors::WHITE,
-                Renderer::FontSelection::PrimaryRegular, 13.f, DWRITE_TEXT_ALIGNMENT_CENTER,
+                tile.empty() ? LocalizeString::get("client.hudmodule.minimap.mapControls").value() : tile,
+                d2d::Colors::WHITE, Renderer::FontSelection::PrimaryRegular, 13.f, DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 }
 
@@ -117,7 +117,7 @@ void WorldMapScreen::onClick(Event& event) {
         float change = static_cast<float>(oldSize - visibleBlocks);
         auto center = mapBounds.center();
         offset = offset + Vec2 { (cursor.x - center.x) * change / mapBounds.getWidth(),
-                                (cursor.y - center.y) * change / mapBounds.getHeight() };
+                                 (cursor.y - center.y) * change / mapBounds.getHeight() };
         clampOffset();
     }
 }

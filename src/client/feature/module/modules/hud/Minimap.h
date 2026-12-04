@@ -66,8 +66,8 @@ private:
 
     static uint64_t chunkKey(int x, int z);
     static int columnIndex(int x, int z);
-    std::optional<Surface> sampleColumn(SDK::BlockSource& region, int x, int y, int z, int hint,
-                                       int& remainingReads, std::optional<int> nativeStartY);
+    std::optional<Surface> sampleColumn(SDK::BlockSource& region, int x, int y, int z, int hint, int& remainingReads,
+                                        std::optional<int> nativeStartY);
     Surface const* surfaceAt(int x, int z) const;
     void storeSurface(int x, int z, Surface const& surface);
     void clearTerrain();

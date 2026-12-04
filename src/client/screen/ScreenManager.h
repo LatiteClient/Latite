@@ -14,9 +14,9 @@
 #include "script/JsScreen.h"
 #include <atomic>
 
-class ScreenManager : public Listener,
-                      public StaticManager<Screen, ClickGUI, HUDEditor, SkinStealerScreen, GyroCalibrationScreen,
-                                           WorldMapScreen> {
+class ScreenManager
+    : public Listener,
+      public StaticManager<Screen, ClickGUI, HUDEditor, SkinStealerScreen, GyroCalibrationScreen, WorldMapScreen> {
 public:
     ScreenManager();
 
