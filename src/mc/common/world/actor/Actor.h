@@ -19,11 +19,11 @@ namespace SDK {
         CLASS_FIELD(int32_t, invulnerableTime, 0x1C4); // Mob::hurtEffects
         // @dump-wbds Actor::getDimensionConst, 9, -8
         CLASS_FIELD(std::shared_ptr<class Dimension>, dimension, 0x1F0);
-        CLASS_FIELD(StateVectorComponent*, stateVector, 0x240);
-        CLASS_FIELD(AABBShapeComponent*, aabbShape, 0x248);
-        CLASS_FIELD(ActorRotationComponent*, actorRotation, 0x250);
+        CLASS_FIELD(StateVectorComponent*, stateVector, 0x248);
+        CLASS_FIELD(AABBShapeComponent*, aabbShape, 0x250);
+        CLASS_FIELD(ActorRotationComponent*, actorRotation, 0x258);
         // @dump-wbds Actor::getMolangVariables, 3
-        CLASS_FIELD(MolangVariableMap, molangVariableMap, 0x390);
+        CLASS_FIELD(MolangVariableMap, molangVariableMap, 0x3A8);
 
         ActorDataFlagComponent* getActorDataFlagsComponent();
 

@@ -12,16 +12,8 @@ SDK::RemoteConnectorComposite* SDK::RemoteConnectorComposite::get() {
 }
 
 SDK::RemoteConnector* SDK::RemoteConnectorComposite::getActiveConnector() {
-    auto* ownerControlBlock = hat::member_at<uint8_t*>(this, 0x78);
-    auto* networkSessionOwner = hat::member_at<void*>(this, 0x88);
-    if (!ownerControlBlock || !*ownerControlBlock || !networkSessionOwner) {
-        return nullptr;
-    }
-
-    auto* sessionInfo = hat::member_at<void*>(networkSessionOwner, 0x18);
-    const bool usesNetherNet = sessionInfo && hat::member_at<int>(sessionInfo, 0x18) == 2;
-    return usesNetherNet ? static_cast<RemoteConnector*>(netherNetConnector)
-                         : static_cast<RemoteConnector*>(rakNetConnector);
+    // RakNet was removed in 1.26.70, NetherNet is the only remote connector
+    return static_cast<RemoteConnector*>(netherNetConnector);
 }
 
 SDK::Social::GameConnectionInfo* SDK::RemoteConnectorComposite::getConnectionInfo() {

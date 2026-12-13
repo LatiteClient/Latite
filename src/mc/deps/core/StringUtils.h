@@ -31,10 +31,18 @@ namespace SDK {
         int64_t hash;
 
     private:
+        // Since 1.26.70 this can also hold a non-owning view ({ const char*, size_t }), see isView
         std::string string;
-
-    private:
+        bool isView = false;
         HashedString* lastCompare;
+
+        std::string_view view() const {
+            if (isView) {
+                auto* raw = reinterpret_cast<const char* const*>(&string);
+                return { raw[0], reinterpret_cast<const size_t*>(raw)[1] };
+            }
+            return string;
+        }
 
     public:
         HashedString(int64_t hash, std::string text)
@@ -42,7 +50,7 @@ namespace SDK {
             , string(text.c_str())
             , lastCompare(nullptr) {};
 
-        std::string getString() { return string; }
+        std::string getString() const { return std::string(view()); }
 
         HashedString(std::string const& str)
             : string(str.c_str())
@@ -52,13 +60,13 @@ namespace SDK {
         }
 
         HashedString(HashedString const& that) {
-            this->string = that.string;
+            this->string = that.getString();
             this->hash = that.hash;
             this->lastCompare = nullptr;
         }
 
         HashedString& operator=(HashedString const& right) {
-            this->string = right.string;
+            this->string = right.getString();
             this->hash = right.hash;
             this->lastCompare = nullptr;
             return *this;
@@ -68,10 +76,12 @@ namespace SDK {
 
         bool operator==(uint64_t right) { return right == hash; }
 
-        bool operator==(std::string const& right) { return string == right; }
+        bool operator==(std::string const& right) { return view() == right; }
 
         bool operator!=(uint64_t right) { return !operator==(right); }
 
         bool operator!=(std::string const& right) { return !operator==(right); }
     };
+
+    static_assert(sizeof(HashedString) == 0x38);
 }

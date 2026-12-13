@@ -5,8 +5,8 @@
 namespace SDK {
     class Mob : public Actor {
     public:
-        void setSprinting(bool b) { memory::callVirtual<void>(this, 0x8B, b); }
+        void setSprinting(bool b) { memory::callVirtual<void>(this, 0x8F, b); }
 
-        int getItemUseDuration() { return memory::callVirtual<int>(this, 0x93); }
+        int getItemUseDuration() { return memory::callVirtual<int>(this, 0x95); }
     };
 }

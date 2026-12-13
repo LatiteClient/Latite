@@ -20,12 +20,12 @@ namespace SDK {
         }
 
         // @dump-wbds Player::getSupplies, 3
-        CLASS_FIELD(PlayerInventory*, supplies, 0x5E0); // xref: getSupplies
+        CLASS_FIELD(PlayerInventory*, supplies, 0x5F8); // xref: getSupplies
         // @dump-wbds Player::getGameMode, 3
-        CLASS_FIELD(GameMode*, gameMode, 0xAC8); // xref: getGameMode
+        CLASS_FIELD(GameMode*, gameMode, 0xAE0); // xref: getGameMode
         // @dump-wbds Player::getName, 3
-        CLASS_FIELD(std::string, playerName, 0xBE8); // xref: getName
+        CLASS_FIELD(std::string, playerName, 0xC00); // xref: getName
         // @dump-wbds ServerPlayer::sendNetworkPacket, 18
-        CLASS_FIELD(PacketSender*, packetSender, 0x820); // xref: Player::Player a3
+        CLASS_FIELD(PacketSender*, packetSender, 0x838); // xref: Player::Player a3
     };
 }

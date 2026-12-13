@@ -58,6 +58,53 @@ WAILA::WAILA()
     rect = { 0.f, 0.f, panelLayout.defaultWidth, panelLayout.defaultHeight };
 }
 
+namespace {
+    bool isReadable(void const* ptr, size_t size) {
+        if (!ptr) return false;
+        MEMORY_BASIC_INFORMATION mbi {};
+        if (!VirtualQuery(ptr, &mbi, sizeof(mbi))) return false;
+        if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS))) return false;
+        return reinterpret_cast<uintptr_t>(ptr) + size <=
+               reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+    }
+
+    bool isInGameImage(void const* ptr) {
+        static auto range = [] {
+            auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+            auto dos = reinterpret_cast<IMAGE_DOS_HEADER const*>(base);
+            auto nt = reinterpret_cast<IMAGE_NT_HEADERS const*>(base + dos->e_lfanew);
+            return std::pair { base, base + nt->OptionalHeader.SizeOfImage };
+        }();
+        auto addr = reinterpret_cast<uintptr_t>(ptr);
+        return addr >= range.first && addr < range.second;
+    }
+
+    // Returns the item registry's list of item counters, or { nullptr, nullptr } if it does not look valid
+    std::pair<void**, void**> getItemCounters(SDK::Level* level) {
+        if (!level) return {};
+        auto registry = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(level) + 0x188);
+        if (!isReadable(registry, 0x48)) return {};
+
+        auto counters = reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(registry) + 0x38);
+        auto begin = counters[0];
+        auto end = counters[1];
+        if (!begin || end < begin || (reinterpret_cast<uintptr_t>(begin) & 7) != 0) return {};
+        if (end - begin > 0x10000 || !isReadable(begin, (end - begin) * sizeof(void*))) return {};
+
+        // the first item must have a vtable inside the game image
+        for (auto current = begin; current < end; ++current) {
+            auto counter = *current;
+            if (!counter) continue;
+            if (!isReadable(counter, sizeof(void*))) return {};
+            auto item = *reinterpret_cast<void**>(counter);
+            if (!item) continue;
+            if (!isReadable(item, sizeof(void*)) || !isInGameImage(*reinterpret_cast<void**>(item))) return {};
+            break;
+        }
+        return { begin, end };
+    }
+}
+
 SDK::ItemTier const* WAILA::getToolTier(SDK::Item* item, std::string_view itemId) const {
     if (itemId.ends_with("_sword") || itemId == "minecraft:mace") {
         return static_cast<SDK::WeaponItem*>(item)->tier;
@@ -80,14 +127,9 @@ std::vector<std::string> WAILA::findPreferredToolItemIds(SDK::Block const& block
     auto clientInstance = SDK::ClientInstance::get();
     auto level = clientInstance && clientInstance->minecraft ? clientInstance->minecraft->getLevel() : nullptr;
 
-    void* registry = nullptr;
-    if (level) {
-        registry = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(level) + 0x198);
-    }
-    if (!registry) return {};
-
-    auto itemCounters = reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(registry) + 0x38);
-    if (!itemCounters[0] || !itemCounters[1]) return {};
+    auto [counterBegin, counterEnd] = getItemCounters(level);
+    if (!counterBegin) return {};
+    void** itemCounters[2] = { counterBegin, counterEnd };
 
     alignas(SDK::ItemStack) char storage[sizeof(SDK::ItemStack)] = {};
     auto candidateStack = SDK::ItemStack::constructBlockItem(storage, block);
@@ -443,15 +485,11 @@ void WAILA::render(DrawUtil& dc, bool isDefault, bool inEditor) {
         auto clientInstance = SDK::ClientInstance::get();
         auto level = clientInstance && clientInstance->minecraft ? clientInstance->minecraft->getLevel() : nullptr;
 
-        void* registry = nullptr;
-        if (level) {
-            registry = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(level) + 0x198);
-        }
+        auto [counterBegin, counterEnd] = getItemCounters(level);
         std::vector<void*> toolCounters(target->toolItemIds.size());
         bool hasToolCounter = false;
-        if (registry) {
-            auto itemCounters = reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(registry) + 0x38);
-            for (auto current = itemCounters[0]; current && current < itemCounters[1]; ++current) {
+        if (counterBegin) {
+            for (auto current = counterBegin; current < counterEnd; ++current) {
                 auto counter = *current;
                 auto item = counter ? *reinterpret_cast<SDK::Item**>(counter) : nullptr;
                 if (!item) continue;

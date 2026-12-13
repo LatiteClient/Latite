@@ -7,7 +7,7 @@
 namespace SDK {
     class ItemActor : public Actor {
     public:
-        CLASS_FIELD(ItemStack, itemStack, 0x3D0);
+        CLASS_FIELD(ItemStack, itemStack, 0x3E8);
 
         ItemStack* getItemStack() { return &itemStack; }
     };

@@ -20,9 +20,9 @@ namespace SDK {
 
         void displayClientMessage(const std::string& message) {
             static auto sig = Signatures::GuiData_displayClientMessage.result;
-            using func_t = void (*)(GuiData*, const std::string&, std::optional<std::string>, bool);
+            using func_t = void (*)(GuiData*, const std::string&, std::optional<std::string>, uint16_t);
             static auto func = reinterpret_cast<func_t>(sig);
-            func(this, message, {}, false);
+            func(this, message, {}, 0);
         }
     };
 }

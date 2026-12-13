@@ -226,7 +226,6 @@ DWORD __stdcall startThreadImpl(HINSTANCE dll) {
         MVSIG(MinecraftGame__update),
         MVSIG(AppPlatform_GameCorePC_pickImage),
         MVSIG(GpuInfo),
-        MVSIG(RakPeer_GetAveragePing),
         MVSIG(ClientInputUpdateSystemInternal_tickUpdateClientInput),
         MVSIG(LocalPlayer_applyTurnDelta),
         MVSIG(ItemStackBase_getHoverName),

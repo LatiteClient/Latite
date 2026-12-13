@@ -2,6 +2,6 @@
 #include "RemoteConnectorComposite.h"
 
 SDK::RakNetConnector* SDK::RakNetConnector::get() {
-    auto* composite = RemoteConnectorComposite::get();
-    return composite ? composite->rakNetConnector : nullptr;
+    // RakNet was removed in 1.26.70
+    return nullptr;
 }
