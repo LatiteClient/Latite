@@ -11,19 +11,19 @@ namespace SDK {
         CLASS_FIELD(std::string, atlas, 0x10);          // atlas.items
         CLASS_FIELD(std::string, translateName, 0xB0);  // item.bow
         CLASS_FIELD(HashedString, id, 0xD0);            // bow
-        CLASS_FIELD(std::string, _namespace, 0x100);    // minecraft
-        CLASS_FIELD(HashedString, namespacedId, 0x120); // minecraft:bow
+        CLASS_FIELD(std::string, _namespace, 0x108);    // minecraft
+        CLASS_FIELD(HashedString, namespacedId, 0x128); // minecraft:bow
 
         int getMaxUseDuration(class ItemStackBase* item) { return memory::callVirtual<int>(this, 5, item); }
 
-        bool isGlint(class ItemStackBase* item) { return memory::callVirtual<bool>(this, 0x28, item); }
+        bool isGlint(class ItemStackBase* item) { return memory::callVirtual<bool>(this, 0x27, item); }
 
-        int getMaxDamage() { return memory::callVirtual<int>(this, 0x24); }
+        int getMaxDamage() { return memory::callVirtual<int>(this, 0x23); }
 
-        bool canDestroySpecial(class Block const* block) { return memory::callVirtual<bool>(this, 0x21, block); }
+        bool canDestroySpecial(class Block const* block) { return memory::callVirtual<bool>(this, 0x20, block); }
 
         float getDestroySpeed(class ItemStackBase const* item, class Block const* block) {
-            return memory::callVirtual<float>(this, 0x58, item, block);
+            return memory::callVirtual<float>(this, 0x57, item, block);
         }
 
         short getDamageValue(class CompoundTag* tag) {

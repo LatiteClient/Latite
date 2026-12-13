@@ -10,7 +10,7 @@ namespace SDK {
     public:
         bool isCursorGrabbed();
 
-        CLASS_FIELD(GameRenderer*, gameRenderer, 0x1628);
+        CLASS_FIELD(GameRenderer*, gameRenderer, 0x1680);
 
         class FontRepository* getFontRepository();
 

@@ -19,7 +19,7 @@ namespace SDK {
         bool isClientSide();
 
         CLASS_FIELD(std::shared_ptr<LevelData>, levelData, 0x90);
-        CLASS_FIELD(std::string, name, 0x260);
+        CLASS_FIELD(std::string, name, 0x258);
 
         const std::string& getLevelName();
     };

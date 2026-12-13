@@ -21,7 +21,6 @@ namespace {
     std::shared_ptr<Hook> Mouse_processInputQueueHook;
     std::shared_ptr<Hook> LoadLibraryWHook;
     std::shared_ptr<Hook> LoadLibraryAHook;
-    std::shared_ptr<Hook> AveragePingHook;
     std::shared_ptr<Hook> TurnDeltaHook;
     std::shared_ptr<Hook> ClientInputUpdateSystem_tickBaseInputHook;
     std::shared_ptr<Hook> ViewBobHook;
@@ -129,7 +128,7 @@ LRESULT GenericHooks::MainWindow__windowProcCallback(HWND hwnd, UINT msg, WPARAM
                                                                                                   lParam);
 }
 
-bool GenericHooks::Mouse_processInputQueue(void* a1, void* a2, void* a3) {
+bool GenericHooks::Mouse_processInputQueue(void* a1, void* a2, void* a3, void* a4) {
     // The original consumes the queued inputs, so filter them before it runs
     const auto mouse = SDK::MouseDevice::get();
 
@@ -180,7 +179,7 @@ bool GenericHooks::Mouse_processInputQueue(void* a1, void* a2, void* a3) {
         ++it;
     }
 
-    return Mouse_processInputQueueHook->oFunc<decltype(&Mouse_processInputQueue)>()(a1, a2, a3);
+    return Mouse_processInputQueueHook->oFunc<decltype(&Mouse_processInputQueue)>()(a1, a2, a3, a4);
 }
 
 BOOL __stdcall GenericHooks::hkLoadLibraryW(LPCWSTR lib) {
@@ -189,13 +188,6 @@ BOOL __stdcall GenericHooks::hkLoadLibraryW(LPCWSTR lib) {
     abort();
 #endif
     return 0;
-}
-
-int __fastcall GenericHooks::RakPeer_getAveragePing(void* obj, char* guidOrAddy) {
-    int ping = AveragePingHook->oFunc<decltype(&RakPeer_getAveragePing)>()(obj, guidOrAddy);
-    AveragePingEvent ev { ping };
-    Eventing::get().dispatch(ev);
-    return ping;
 }
 
 void __fastcall GenericHooks::LocalPlayer_applyTurnDelta(void* obj, Vec2& rot) {
@@ -445,7 +437,7 @@ void GenericHooks::hkAppPlatformGDK_releaseMouse(void* _this) {
     Eventing::get().dispatch(ev);
 }
 
-void GenericHooks::hkForwardSoundSubtitle(void* screenModel, std::string const& subtitle, unsigned int direction,
+void GenericHooks::hkForwardSoundSubtitle(void* screenModel, std::string const& subtitle, uint64_t direction,
                                           unsigned int isOwnSound) {
     if (util::IsPlayingLatiteSound()) return;
 
@@ -472,9 +464,6 @@ GenericHooks::GenericHooks()
 
     Mouse_processInputQueueHook =
         addHook(Signatures::Mouse_processInputQueue.result, Mouse_processInputQueue, "Mouse::processInputQueue");
-
-    AveragePingHook =
-        addHook(Signatures::RakPeer_GetAveragePing.result, RakPeer_getAveragePing, "RakPeer::GetAveragePing");
 
     TurnDeltaHook = addHook(Signatures::LocalPlayer_applyTurnDelta.result, LocalPlayer_applyTurnDelta,
                             "LocalPlayer::applyTurnDelta");
