@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "HelpCommand.h"
 #include <sstream>
-#include "client/latite.h"
+#include "client/Latite.h"
 #include "client/feature/command/CommandManager.h"
 
 HelpCommand::HelpCommand()

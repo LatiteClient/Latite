@@ -1,5 +1,5 @@
 // github.com/Imrglop/SignatureScanner
-#include "PCH.h"
+#include "pch.h"
 #include "vtable_hook.h"
 #include <sstream>
 #include <unordered_map>

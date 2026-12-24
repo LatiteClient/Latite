@@ -2,7 +2,7 @@
 #include "GeneralHooks.h"
 #include "client/Latite.h"
 #include "client/misc/ClientMessageQueue.h"
-#include "client/feature/command/commandmanager.h"
+#include "client/feature/command/CommandManager.h"
 #include "client/event/Eventing.h"
 #include "client/script/PluginManager.h"
 #include "../Hooks.h"

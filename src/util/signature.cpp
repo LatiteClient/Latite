@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "Signature.h"
+#include "signature.h"
 #include "util/memory.h"
 #include <mnemosyne/scan/scanner.hpp>
 

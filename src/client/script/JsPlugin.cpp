@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "JsPlugin.h"
 #include <sstream>
-#include "util/Chakrautil.h"
+#include "util/ChakraUtil.h"
 #include "util/Util.h"
 #include "PluginManager.h"
 #include "util/Logger.h"

@@ -3,7 +3,7 @@
 #include "util/Util.h"
 #include "client/event/Eventing.h"
 #include "client/event/events/RenderLevelEvent.h"
-#include "client/render/renderer.h"
+#include "client/render/Renderer.h"
 #include "util/DxUtil.h"
 #include <variant>
 #include <shared_mutex>

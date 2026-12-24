@@ -4,7 +4,7 @@
 #include "client/event/Eventing.h"
 #include "client/event/events/RenderOverlayEvent.h"
 #include "client/event/events/RenderLayerEvent.h"
-#include "client/render/renderer.h"
+#include "client/render/Renderer.h"
 #include "util/DxUtil.h"
 #include <variant>
 #include <shared_mutex>

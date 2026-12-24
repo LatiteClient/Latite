@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Hook.h"
-#include "util/logger.h"
+#include "util/Logger.h"
 #include "MinHook.h"
 #include "vhook/vtable_hook.h"
 

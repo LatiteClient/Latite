@@ -1,6 +1,6 @@
 #pragma once
 #include "JsTextModuleClass.h"
-#include "JsHUDModuleClass.h"
+#include "JsHudModuleClass.h"
 #include "client/feature/module/script/JsTextModule.h"
 
 class JsTextModuleClass : public JsHudModuleClass {

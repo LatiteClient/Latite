@@ -1,6 +1,6 @@
 #pragma once
 #include "util/Util.h"
-#include "util/Dxutil.h"
+#include "util/DxUtil.h"
 #ifdef min
 #undef min
 #undef max

@@ -2,7 +2,7 @@
 #include "chakra/ChakraCore.h"
 // #define USE_EDGEMODE_JSRT
 // #include <jsrt.h>
-#include "util.h"
+#include "Util.h"
 #include "DxUtil.h"
 #include "LMath.h"
 

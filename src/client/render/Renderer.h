@@ -1,5 +1,5 @@
 #pragma once
-#include "util/DXUtil.h"
+#include "util/DxUtil.h"
 #include <atomic>
 #include <mutex>
 #include <vector>
