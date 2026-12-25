@@ -1,5 +1,7 @@
 #pragma once
 #include <string>
+#include <string_view>
+#include <variant>
 #include <cstdint>
 #include "util/Crypto.h"
 
@@ -31,7 +33,7 @@ namespace SDK {
         int64_t hash;
 
     private:
-        std::string string;
+        std::variant<std::string, std::string_view> string;
 
     private:
         HashedString* lastCompare;
@@ -39,16 +41,21 @@ namespace SDK {
     public:
         HashedString(int64_t hash, std::string text)
             : hash(hash)
-            , string(text.c_str())
+            , string(text)
             , lastCompare(nullptr) {};
 
-        std::string getString() { return string; }
+        std::string getString() const {
+            return std::visit(
+                [](auto const& text) {
+                    return std::string(text);
+                },
+                string);
+        }
 
         HashedString(std::string const& str)
-            : string(str.c_str())
+            : string(str)
             , lastCompare(nullptr) {
             hash = util::fnv1a_64(str);
-            string = str;
         }
 
         HashedString(HashedString const& that) {
@@ -68,10 +75,12 @@ namespace SDK {
 
         bool operator==(uint64_t right) { return right == hash; }
 
-        bool operator==(std::string const& right) { return string == right; }
+        bool operator==(std::string const& right) { return getString() == right; }
 
         bool operator!=(uint64_t right) { return !operator==(right); }
 
         bool operator!=(std::string const& right) { return !operator==(right); }
     };
+
+    static_assert(sizeof(HashedString) == 0x38);
 }

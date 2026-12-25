@@ -51,6 +51,8 @@ private:
     struct HealthLayout {
         int heartsPerRow = 10;
         float heartSize = 18.f;
+        float maxHealthAsHearts = 40.f;
+        float textGap = 4.f;
     };
 
     struct TargetInfo {

@@ -10,7 +10,7 @@ namespace SDK {
         CLASS_FIELD(RemoteConnectorComposite*, remoteConnector, 0x120);
 
         std::vector<std::unique_ptr<NetworkConnection>>& getConnections() {
-            return hat::member_at<std::vector<std::unique_ptr<NetworkConnection>>>(this, 0xE8);
+            return hat::member_at<std::vector<std::unique_ptr<NetworkConnection>>>(this, 0xE0);
         }
     };
 }

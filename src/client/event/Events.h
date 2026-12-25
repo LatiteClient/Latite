@@ -3,7 +3,6 @@
 #include "events/AfterMoveEvent.h"
 #include "events/AppSuspendedEvent.h"
 #include "events/AttackEvent.h"
-#include "events/AveragePingEvent.h"
 #include "events/BeforeMoveEvent.h"
 #include "events/BobMovementEvent.h"
 #include "events/CharEvent.h"

@@ -10,7 +10,7 @@ namespace SDK {
         CLASS_FIELD(Vec2, guiSize, 0x50);
         CLASS_FIELD(float, guiScale, 0x5C);
         CLASS_FIELD(float, guiScaleFrac, 0x60);
-        CLASS_FIELD(std::vector<GuiMessage>, messages, 0x150)
+        CLASS_FIELD(std::vector<GuiMessage>, messages, 0x178)
 
         void updateGuiScale(float newScale) {
             guiScale = newScale;
@@ -20,9 +20,10 @@ namespace SDK {
 
         void displayClientMessage(const std::string& message) {
             static auto sig = Signatures::GuiData_displayClientMessage.result;
-            using func_t = void (*)(GuiData*, const std::string&, std::optional<std::string>, bool);
+            using func_t =
+                void (*)(GuiData*, const std::string&, const std::optional<std::string>&, std::optional<uint8_t>, bool);
             static auto func = reinterpret_cast<func_t>(sig);
-            func(this, message, {}, false);
+            func(this, message, {}, {}, false);
         }
     };
 }

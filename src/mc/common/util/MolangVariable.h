@@ -32,7 +32,7 @@ namespace SDK {
     struct MolangScriptArg {
         MolangScriptArgType mType;
         MolangScriptArgPOD mPOD;
-        std::byte mData[0x50];
+        std::byte mData[0x58];
     };
 
     struct MolangVariableSettings {

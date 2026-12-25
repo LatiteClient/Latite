@@ -14,6 +14,6 @@ namespace SDK {
         bool ttsRequired;                           // 0xF9
         float duration;                             // 0xFC
         bool hasBeenSeen;                           // 0x100
-        int64_t pad;                                // 0x108
+        int64_t pad[2];                             // 0x108
     };
 }

@@ -364,8 +364,13 @@ void WAILA::render(DrawUtil& dc, bool isDefault, bool inEditor) {
     bool hasDetail = !target->detail.empty();
     bool showTargetHealth =
         target->type == TargetType::Entity && target->health >= 0.f && std::get<BoolValue>(showHealth).value;
-    int targetMaxHearts =
-        target->maxHealth > 0.f ? static_cast<int>(std::ceil(target->maxHealth / 2.f)) : healthLayout.heartsPerRow;
+    bool showHealthAsText = showTargetHealth && target->maxHealth > healthLayout.maxHealthAsHearts;
+    int targetMaxHearts = healthLayout.heartsPerRow;
+    if (showHealthAsText) {
+        targetMaxHearts = 1;
+    } else if (target->maxHealth > 0.f) {
+        targetMaxHearts = static_cast<int>(std::ceil(target->maxHealth / 2.f));
+    }
     int heartRows =
         showTargetHealth ? (targetMaxHearts + healthLayout.heartsPerRow - 1) / healthLayout.heartsPerRow : 0;
     float healthHeight = heartRows > 0 ? healthLayout.heartSize * heartRows : 0.f;
@@ -382,6 +387,15 @@ void WAILA::render(DrawUtil& dc, bool isDefault, bool inEditor) {
         detailTextSize = {};
     }
 
+    std::wstring healthText;
+    Vec2 healthTextSize {};
+    if (showHealthAsText) {
+        healthText = std::format(L"{:.0f} / {:.0f}", std::ceil(target->health), std::ceil(target->maxHealth));
+        healthTextSize =
+            dc.getTextSize(healthText, Renderer::FontSelection::PrimaryRegular, detailSize, true, cacheText);
+        healthHeight = std::max(healthHeight, healthTextSize.y);
+    }
+
     float textWidth = std::max(titleTextSize.x, detailTextSize.x);
     bool showToolIcons = target->type == TargetType::Block && !target->toolItemIds.empty();
     float toolIconsWidth = showToolIcons ? (toolLayout.iconSize * static_cast<float>(target->toolItemIds.size())) +
@@ -390,6 +404,7 @@ void WAILA::render(DrawUtil& dc, bool isDefault, bool inEditor) {
     if (healthHeight > 0.f) {
         int heartsInWidestRow = std::min(targetMaxHearts, healthLayout.heartsPerRow);
         float healthWidth = healthLayout.heartSize * heartsInWidestRow;
+        if (showHealthAsText) healthWidth += healthLayout.textGap + healthTextSize.x;
         textWidth = std::max(textWidth, healthWidth);
     }
     float contentWidth = panelLayout.iconSlotSize + panelLayout.textGap + textWidth +
@@ -427,7 +442,17 @@ void WAILA::render(DrawUtil& dc, bool isDefault, bool inEditor) {
 
     if (healthHeight > 0.f) {
         y += panelLayout.lineGap;
-        drawHealthHearts(dc, textLeft - 1.5f, y, target->health, target->maxHealth);
+        if (showHealthAsText) {
+            float heartTop = y + ((healthHeight - healthLayout.heartSize) * 0.5f);
+            drawHealthHearts(dc, textLeft - 1.5f, heartTop, std::min(target->health, 2.f), 2.f);
+
+            float healthTextLeft = textLeft + healthLayout.heartSize + healthLayout.textGap;
+            dc.drawText({ healthTextLeft, y, textRight, y + healthHeight }, healthText, detail,
+                        Renderer::FontSelection::SecondaryLight, detailSize, DWRITE_TEXT_ALIGNMENT_LEADING,
+                        DWRITE_PARAGRAPH_ALIGNMENT_CENTER, cacheText);
+        } else {
+            drawHealthHearts(dc, textLeft - 1.5f, y, target->health, target->maxHealth);
+        }
         y += healthHeight;
     }
 

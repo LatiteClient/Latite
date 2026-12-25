@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "mc/Util.h"
 #include "NetherNetConnector.h"
-#include "RakNetConnector.h"
 
 namespace SDK {
     class RemoteConnectorComposite {
@@ -9,9 +8,6 @@ namespace SDK {
         static RemoteConnectorComposite* get();
         static Social::GameConnectionInfo* getConnectionInfo();
 
-        RemoteConnector* getActiveConnector();
-
         CLASS_FIELD(NetherNetConnector*, netherNetConnector, 0x90);
-        CLASS_FIELD(RakNetConnector*, rakNetConnector, 0x98);
     };
 }

@@ -9,9 +9,8 @@ class GenericHooks : public HookGroup {
     static void* __fastcall ChatScreenController_sendChatMessage(void* controller, std::string& message);
     static void* __fastcall GameRenderer_renderCurrentFrame(void* rend);
     static LRESULT __fastcall MainWindow__windowProcCallback(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-    static bool __fastcall Mouse_processInputQueue(void* a1, void* a2, void* a3);
+    static bool __fastcall Mouse_processInputQueue(void* a1, void* a2, void* a3, void* a4);
     static BOOL __stdcall hkLoadLibraryW(LPCWSTR lib);
-    static int __fastcall RakPeer_getAveragePing(void* obj, char* guidOrAddy);
     static void __fastcall LocalPlayer_applyTurnDelta(void* obj, Vec2& vec);
     static void __fastcall ClientInputUpdateSystemInternal_tickUpdateClientInput(
         uintptr_t** a1, void* a2, uintptr_t* a3, uintptr_t a4, uintptr_t a5, uintptr_t a6, uintptr_t a7, uintptr_t a8,
@@ -39,7 +38,7 @@ class GenericHooks : public HookGroup {
     static void hkBaseActorRenderer_renderText(void* screenContext, void* viewData, std::string* tagData, void* font,
                                                void* mesh);
     static void hkAppPlatformGDK_releaseMouse(void* _this);
-    static void hkForwardSoundSubtitle(void* screenModel, std::string const& subtitle, unsigned int direction,
+    static void hkForwardSoundSubtitle(void* screenModel, std::string const& subtitle, void const* direction,
                                        unsigned int isOwnSound);
 
 public:
