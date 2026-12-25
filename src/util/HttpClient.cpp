@@ -55,7 +55,7 @@ std::expected<http::Response, std::string> http::request(std::wstring const& met
     }
     if (path.empty()) path = L"/";
 
-    InternetHandle session(WinHttpOpen(L"Latite Client/2.9", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
+    InternetHandle session(WinHttpOpen(L"Latite Client/2.10", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
                                        WINHTTP_NO_PROXY_BYPASS, 0));
     if (!session.value) {
         return std::unexpected(errorMessage("WinHttpOpen", GetLastError()));

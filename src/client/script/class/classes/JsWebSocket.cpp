@@ -81,7 +81,7 @@ JsValueRef JsWebSocketClass::jsConstructor(JsValueRef callee, bool isConstructor
     if (path.empty()) path = L"/";
 
     auto state = std::make_shared<WebSocketState>();
-    state->session = WinHttpOpen(L"Latite Client/2.9", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
+    state->session = WinHttpOpen(L"Latite Client/2.10", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
                                  WINHTTP_NO_PROXY_BYPASS, 0);
     if (!state->session) {
         Chakra::ThrowError(L"Could not open WebSocket session");
